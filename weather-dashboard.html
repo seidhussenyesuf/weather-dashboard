@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Dashboard</title>
+    <!-- Use Inter font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+            },
+            colors: {
+              // Light Mode Colors
+              'light-bg': '#F3F4F6',
+              'light-container': '#FFFFFF',
+              'light-text': '#1F2937',
+              'light-placeholder': '#6B7280',
+              
+              // Dark Mode Colors
+              'dark-bg': '#1A1C20',
+              'dark-container': '#2E3034',
+              'dark-text': '#E5E7EB',
+              'dark-placeholder': '#9CA3AF',
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+        /* Custom styles for smooth transitions and button effects */
+        body, .bg-white, .bg-gray-100, .bg-gray-200, .bg-gray-800, .bg-gray-900,
+        .text-gray-800, .text-gray-200, .text-gray-400, .text-white,
+        .shadow-md, .shadow-lg, .hover\\:shadow-xl, .transition-all, .dark .text-white, .light .text-light-text,
+        .search-input {
+            transition-property: background-color, color, box-shadow, transform;
+            transition-duration: 300ms;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .search-input::placeholder {
+            color: theme('colors.light-placeholder');
+            opacity: 1; /* For Firefox */
+        }
+        .dark .search-input::placeholder {
+            color: theme('colors.dark-placeholder');
+        }
+
+        .loading-spinner {
+          border-top-color: #F07D0C;
+          -webkit-animation: spin 1s ease-in-out infinite;
+          animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-light-bg dark:bg-dark-bg font-sans flex items-center justify-center min-h-screen p-4">
+
+    <!-- Main Container -->
+    <div class="w-full max-w-2xl bg-light-container dark:bg-dark-container rounded-3xl shadow-lg p-6 md:p-8 relative">
+
+        <!-- Dark Mode Toggle -->
+        <div class="absolute top-4 right-4">
+            <button id="dark-mode-toggle" class="p-2 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors">
+                <!-- Moon icon for light mode -->
+                <svg id="moon-icon" class="w-6 h-6 block" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21.64 13.07A9.5 9.5 0 1 1 10.92 2.36a1 1 0 0 0 0 1.96 7.5 7.5 0 1 0 9.25 9.25 1 1 0 0 0 1.47-1.47z"/>
+                </svg>
+                <!-- Sun icon for dark mode (initially hidden) -->
+                <svg id="sun-icon" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2A10 10 0 1 0 12 22A10 10 0 1 0 12 2zm0 17a7 7 0 1 1 0-14a7 7 0 1 1 0 14zM12 6a6 6 0 1 1 0 12a6 6 0 1 1 0-12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6zm-6 3a1 1 0 0 1-1 1H3a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1zm12 0a1 1 0 0 1 1-1h2a1 1 0 0 1 0 2h-2a1 1 0 0 1-1-1zM12 5a1 1 0 0 1-1-1V2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1zm0 14a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0v-2a1 1 0 0 1 1-1zM4.93 4.93a1 1 0 0 1 0 1.41l-1.42 1.42a1 1 0 0 1-1.41 0a1 1 0 0 1 0-1.41l1.42-1.42a1 1 0 0 1 1.41 0zm14.14 14.14a1 1 0 0 1 0-1.41l1.42-1.42a1 1 0 0 1 1.41 0a1 1 0 0 1 0 1.41l-1.42 1.42a1 1 0 0 1-1.41 0zM4.93 19.07a1 1 0 0 1 1.41 0l1.42 1.42a1 1 0 0 1 0 1.41a1 1 0 0 1-1.41 0l-1.42-1.42a1 1 0 0 1 0-1.41zm14.14-14.14a1 1 0 0 1 0 1.41l-1.42 1.42a1 1 0 0 1-1.41 0a1 1 0 0 1 0-1.41l1.42-1.42a1 1 0 0 1 1.41 0z"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="mb-6 flex items-center space-x-2">
+            <input type="text" id="city-input" placeholder="Enter city name..." class="search-input w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-dark-300 text-light-text dark:text-dark-text focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <button id="search-btn" class="p-3 bg-blue-500 text-white rounded-xl hover:bg-blue-600 transition-colors shadow-md flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Message/Error Display -->
+        <div id="message-box" class="hidden p-4 rounded-xl bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-200 mb-6"></div>
+
+        <!-- Loading Spinner -->
+        <div id="loading-spinner" class="hidden flex justify-center py-8">
+            <div class="loading-spinner w-12 h-12 border-4 border-gray-200 dark:border-gray-600 rounded-full animate-spin"></div>
+        </div>
+
+        <!-- Weather Display Section -->
+        <div id="weather-display" class="hidden">
+            <!-- Current Weather -->
+            <div id="current-weather" class="text-center p-6 mb-8 rounded-2xl bg-gray-100 dark:bg-dark-300 shadow-inner">
+                <div class="text-3xl md:text-4xl font-bold mb-2 text-light-text dark:text-dark-text" id="city-name"></div>
+                <div class="text-xl text-gray-500 dark:text-gray-400 mb-4" id="date"></div>
+                
+                <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-8">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-6xl md:text-7xl font-light text-light-text dark:text-dark-text" id="temperature"></div>
+                        <img id="weather-icon" src="" alt="Weather icon" class="w-20 h-20">
+                    </div>
+                    <div>
+                        <div class="text-xl text-light-text dark:text-dark-text font-medium" id="condition"></div>
+                        <div class="text-md text-gray-500 dark:text-gray-400" id="description"></div>
+                    </div>
+                </div>
+
+                <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div class="p-3 rounded-lg bg-light-container dark:bg-dark-200">
+                        <div class="text-xs text-gray-500 dark:text-gray-400">Wind</div>
+                        <div class="font-semibold text-light-text dark:text-dark-text" id="wind-speed"></div>
+                    </div>
+                    <div class="p-3 rounded-lg bg-light-container dark:bg-dark-200">
+                        <div class="text-xs text-gray-500 dark:text-gray-400">Humidity</div>
+                        <div class="font-semibold text-light-text dark:text-dark-text" id="humidity"></div>
+                    </div>
+                    <div class="p-3 rounded-lg bg-light-container dark:bg-dark-200">
+                        <div class="text-xs text-gray-500 dark:text-gray-400">Pressure</div>
+                        <div class="font-semibold text-light-text dark:text-dark-text" id="pressure"></div>
+                    </div>
+                    <div class="p-3 rounded-lg bg-light-container dark:bg-dark-200">
+                        <div class="text-xs text-gray-500 dark:text-gray-400">UV Index</div>
+                        <div class="font-semibold text-light-text dark:text-dark-text" id="uv-index"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Forecast -->
+            <div id="forecast" class="p-6 rounded-2xl bg-gray-100 dark:bg-dark-300 shadow-inner">
+                <h2 class="text-xl font-bold mb-4 text-light-text dark:text-dark-text">5-Day Forecast</h2>
+                <div id="forecast-container" class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                    <!-- Forecast items will be injected here by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- API Configuration ---
+        const API_KEY = 'bf0867f6ee9b97511f74555e3960e393'; // <-- PASTE YOUR API KEY HERE
+        const API_URL = 'https://api.openweathermap.org/data/2.5/';
+
+        // --- DOM Element Selection ---
+        const darkModeToggle = document.getElementById('dark-mode-toggle');
+        const sunIcon = document.getElementById('sun-icon');
+        const moonIcon = document.getElementById('moon-icon');
+        const cityInput = document.getElementById('city-input');
+        const searchBtn = document.getElementById('search-btn');
+        const weatherDisplay = document.getElementById('weather-display');
+        const messageBox = document.getElementById('message-box');
+        const loadingSpinner = document.getElementById('loading-spinner');
+
+        // Current Weather elements
+        const cityNameEl = document.getElementById('city-name');
+        const dateEl = document.getElementById('date');
+        const temperatureEl = document.getElementById('temperature');
+        const weatherIconEl = document.getElementById('weather-icon');
+        const conditionEl = document.getElementById('condition');
+        const descriptionEl = document.getElementById('description');
+        const windSpeedEl = document.getElementById('wind-speed');
+        const humidityEl = document.getElementById('humidity');
+        const pressureEl = document.getElementById('pressure');
+        const uvIndexEl = document.getElementById('uv-index');
+
+        // Forecast elements
+        const forecastContainer = document.getElementById('forecast-container');
+
+        // --- Dark Mode Functionality ---
+        let isDarkMode = localStorage.getItem('isDarkMode') === 'true';
+
+        // Apply initial dark mode setting on page load
+        if (isDarkMode) {
+            document.documentElement.classList.add('dark');
+            sunIcon.classList.remove('hidden');
+            moonIcon.classList.add('hidden');
+        } else {
+            document.documentElement.classList.remove('dark');
+            sunIcon.classList.add('hidden');
+            moonIcon.classList.remove('hidden');
+        }
+
+        darkModeToggle.addEventListener('click', () => {
+            isDarkMode = !isDarkMode;
+            localStorage.setItem('isDarkMode', isDarkMode);
+            document.documentElement.classList.toggle('dark');
+            sunIcon.classList.toggle('hidden');
+            moonIcon.classList.toggle('hidden');
+        });
+
+        // --- Helper Functions ---
+
+        /**
+         * Hides all main content sections and shows a message.
+         * @param {string} message - The message to display.
+         * @param {boolean} isError - True if it's an error message, false otherwise.
+         */
+        function showMessage(message, isError = true) {
+            weatherDisplay.classList.add('hidden');
+            loadingSpinner.classList.add('hidden');
+            messageBox.classList.remove('hidden');
+            messageBox.textContent = message;
+            messageBox.classList.toggle('bg-red-100', isError);
+            messageBox.classList.toggle('dark:bg-red-900', isError);
+            messageBox.classList.toggle('text-red-700', isError);
+            messageBox.classList.toggle('dark:text-red-200', isError);
+        }
+
+        /**
+         * Fetches weather data from the OpenWeatherMap API for a given city.
+         * @param {string} city - The name of the city to fetch data for.
+         */
+        async function fetchWeatherData(city) {
+            if (API_KEY === 'YOUR_API_KEY_HERE') {
+                throw new Error("Please get your own API key from OpenWeatherMap and paste it into the code.");
+            }
+
+            loadingSpinner.classList.remove('hidden');
+            weatherDisplay.classList.add('hidden');
+            messageBox.classList.add('hidden');
+
+            try {
+                // First, get current weather and coordinates
+                const weatherResponse = await fetch(`${API_URL}weather?q=${city}&units=metric&appid=${API_KEY}`);
+                if (!weatherResponse.ok) {
+                    throw new Error(`Could not find weather for "${city}". Status: ${weatherResponse.status}`);
+                }
+                const weatherData = await weatherResponse.json();
+                
+                // Get latitude and longitude for the forecast API call
+                const { lat, lon } = weatherData.coord;
+
+                // Second, get the 5-day forecast
+                const forecastResponse = await fetch(`${API_URL}forecast?lat=${lat}&lon=${lon}&units=metric&appid=${API_KEY}`);
+                if (!forecastResponse.ok) {
+                    throw new Error(`Could not get forecast data for "${city}". Status: ${forecastResponse.status}`);
+                }
+                const forecastData = await forecastResponse.json();
+
+                // Combine data into a single object for display
+                return {
+                    current: weatherData,
+                    forecast: forecastData
+                };
+            } catch (error) {
+                console.error('API fetch error:', error);
+                throw new Error(error.message);
+            } finally {
+                loadingSpinner.classList.add('hidden');
+            }
+        }
+        
+        /**
+         * Displays the fetched weather data on the dashboard.
+         * @param {object} data - The weather data object from the API.
+         */
+        function displayWeather(data) {
+            const current = data.current;
+            const forecastList = data.forecast.list;
+
+            // Display current weather
+            const currentDate = new Date(current.dt * 1000).toLocaleDateString("en-US", { year: 'numeric', month: 'short', day: 'numeric' });
+            
+            cityNameEl.textContent = `${current.name}, ${current.sys.country}`;
+            dateEl.textContent = currentDate;
+            temperatureEl.textContent = `${Math.round(current.main.temp)}°C`;
+            weatherIconEl.src = `https://openweathermap.org/img/wn/${current.weather[0].icon}@2x.png`;
+            weatherIconEl.alt = current.weather[0].description;
+            conditionEl.textContent = current.weather[0].main;
+            descriptionEl.textContent = `Feels like ${Math.round(current.main.feels_like)}°C`;
+            windSpeedEl.textContent = `${current.wind.speed} m/s`;
+            humidityEl.textContent = `${current.main.humidity}%`;
+            pressureEl.textContent = `${current.main.pressure} hPa`;
+            // OpenWeatherMap free tier does not provide UV index, so we will use a placeholder.
+            uvIndexEl.textContent = 'N/A';
+
+            // Display 5-day forecast
+            forecastContainer.innerHTML = '';
+            
+            // Filter the forecast list to get one entry per day
+            const dailyForecast = {};
+            forecastList.forEach(item => {
+                const date = new Date(item.dt * 1000).toLocaleDateString();
+                if (!dailyForecast[date]) {
+                    dailyForecast[date] = item;
+                }
+            });
+
+            // Loop through the filtered daily forecast
+            Object.values(dailyForecast).slice(1, 6).forEach(day => {
+                const dayName = new Date(day.dt * 1000).toLocaleDateString("en-US", { weekday: 'short' });
+                const forecastItem = document.createElement('div');
+                forecastItem.className = 'flex flex-col items-center p-3 rounded-lg bg-light-container dark:bg-dark-200';
+                forecastItem.innerHTML = `
+                    <div class="text-sm font-semibold text-light-text dark:text-dark-text">${dayName}</div>
+                    <img src="https://openweathermap.org/img/wn/${day.weather[0].icon}.png" alt="Weather icon" class="w-10 h-10 my-2">
+                    <div class="text-md font-bold text-light-text dark:text-dark-text">${Math.round(day.main.temp)}°C</div>
+                `;
+                forecastContainer.appendChild(forecastItem);
+            });
+
+            weatherDisplay.classList.remove('hidden');
+        }
+
+        /**
+         * Handles the search button click and input key press.
+         */
+        async function handleSearch() {
+            const city = cityInput.value.trim();
+            if (city === "") {
+                showMessage("Please enter a city name.");
+                return;
+            }
+
+            try {
+                const weatherData = await fetchWeatherData(city);
+                displayWeather(weatherData);
+            } catch (error) {
+                showMessage(error.message);
+            }
+        }
+
+        // --- Event Listeners ---
+        searchBtn.addEventListener('click', handleSearch);
+        cityInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                handleSearch();
+            }
+        });
+        
+        // --- Initial State ---
+        // Load default weather data on page load
+        handleSearch();
+    </script>
+</body>
+</html>
